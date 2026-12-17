@@ -122,3 +122,18 @@ test('맨 아래 카드의 메뉴는 하단 바에 가리지 않는다 (위로 �
   await del.click();                                                                     // 실제로 눌린다
   await expect(page.getByTestId('confirm-ok')).toBeVisible();
 });
+
+test('메뉴를 열어도 카드 모양이 유지되고 메뉴는 화면 안에 있다 (상태 클래스 충돌 회귀)', async ({ page }) => {
+  await page.goto('/');
+  const id = await importFixture(page, '01-multipage.zip');
+  const card = page.locator(`[data-book-id="${id}"]`);
+  const before = (await card.boundingBox())!;
+  await card.getByTestId('book-menu').click();
+  await expect(page.getByTestId('menu-rename')).toBeFocused();
+  expect(await card.evaluate((el) => getComputedStyle(el).display)).toBe('flex');
+  const after = (await card.boundingBox())!;
+  expect(Math.round(after.height)).toBe(Math.round(before.height));
+  const m = (await page.locator('[role=menu]').boundingBox())!, vw = page.viewportSize()!.width;
+  expect(m.x).toBeGreaterThanOrEqual(0);
+  expect(m.x + m.width).toBeLessThanOrEqual(vw);
+});
