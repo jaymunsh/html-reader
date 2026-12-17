@@ -525,7 +525,7 @@
     span.badge { min-width: 44px; justify-content: center; }
   }
   .zb { font-size: 14px; font-weight: 600; }
-  .zv { min-width: 40px; text-align: center; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .zv { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; text-align: center; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
   .rename {
     width: 100%; box-sizing: border-box; min-height: 48px; margin: 8px 0 20px; padding: 0 12px; font: inherit; font-size: 16px;
     color: var(--text); background: var(--bg-app); border: 1px solid var(--hairline); border-radius: var(--r-control);

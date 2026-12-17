@@ -119,6 +119,8 @@
     padding-bottom: var(--sab); transform: translateY(100%); transition: transform .25s ease;
   }
   .panel:not(.dock).open { transform: none; }
+  /* Short screens (a phone held sideways): 70% leaves room for only a row or two, so take nearly the whole height. */
+  @media (max-height: 500px) { .panel:not(.dock) { height: calc(100vh - var(--sat) - 16px); height: calc(100dvh - var(--sat) - 16px); } }
   .dock { top: 0; right: 0; bottom: 0; padding-top: var(--sat); border-left: 1px solid var(--hairline); }
   .dock:not(.open) { visibility: hidden; }
   .grab { flex: none; display: flex; justify-content: center; padding: 8px 0; touch-action: none; cursor: grab; }
