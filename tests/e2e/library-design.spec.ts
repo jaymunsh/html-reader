@@ -105,3 +105,20 @@ test('오류 대화상자: 서재는 inert, Esc로 닫힌다 (P2-K11)', async ({
   await expect(dlg).toHaveCount(0);
   expect(await page.getByTestId('library').evaluate((e) => (e as HTMLElement).inert)).toBe(false);
 });
+
+test('맨 아래 카드의 메뉴는 하단 바에 가리지 않는다 (위로 열린다)', async ({ page }) => {
+  await page.goto('/');
+  for (const f of ['01-multipage.zip', '10-single.html', 'search.zip', 'title-a.zip', '06-euckr.zip', '03-font.zip']) await importFixture(page, f);
+  const btn = page.getByTestId('book-card').last().getByTestId('book-menu');
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
+  const del = page.getByTestId('menu-delete');
+  await expect(page.getByTestId('menu-rename')).toBeFocused();                          // 위치 판정이 끝난 뒤
+  const hit = await del.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 4));
+  });
+  expect(hit).toBe(true);
+  await del.click();                                                                     // 실제로 눌린다
+  await expect(page.getByTestId('confirm-ok')).toBeVisible();
+});

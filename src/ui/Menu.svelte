@@ -13,13 +13,27 @@
   let root = $state<HTMLElement>();
   let btn = $state<HTMLButtonElement>();
   let list = $state<HTMLElement>();
+  let up = $state(false);
   const items = () => [...(list?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])];
+
+  // Opens downward; flips up when its top or bottom edge is not actually hit-testable there (off screen, under the library's
+  // fixed bottom bar, or clipped by a scrolling panel). elementFromPoint covers all three without knowing the layout.
+  const shown = () => {
+    if (!list) return true;
+    const r = list.getBoundingClientRect(), x = r.left + r.width / 2;
+    return [r.top + 2, r.bottom - 2].every((y) => list!.contains(document.elementFromPoint(x, y)));
+  };
 
   function close() { open = false; btn?.focus(); }
 
   $effect(() => {
     if (!open) return;
-    void tick().then(() => items()[0]?.focus({ preventScroll: true }));
+    up = false;
+    void (async () => {
+      await tick();
+      if (!shown()) { up = true; await tick(); if (!shown()) up = false; } // neither side fits: keep the default
+      items()[0]?.focus({ preventScroll: true });
+    })();
     const out = (e: Event) => { if (!(within ?? root)?.contains(e.target as Node)) open = false; };
     window.addEventListener('pointerdown', out, true);
     return () => window.removeEventListener('pointerdown', out, true);
@@ -46,7 +60,7 @@
   <button bind:this={btn} type="button" class="icon-btn menu-btn" data-testid={testid} aria-label="메뉴" aria-haspopup="menu" aria-expanded={open}
     onclick={() => (open = !open)}><Icon name="more" /></button>
   {#if open}
-    <div bind:this={list} class="menu" role="menu">{@render children(close)}</div>
+    <div bind:this={list} class="menu" class:up role="menu">{@render children(close)}</div>
   {/if}
 </span>
 
@@ -60,6 +74,7 @@
     background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-control); box-shadow: var(--shadow-card);
     transform-origin: top right; animation: pop .14s ease-out both;
   }
+  .menu.up { top: auto; bottom: calc(100% - 4px); transform-origin: bottom right; }
   .menu :global(button) {
     display: block; width: 100%; min-height: 44px; padding: 0 14px; text-align: left; border: 0; border-radius: var(--r-control);
     background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
